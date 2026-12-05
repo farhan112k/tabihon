@@ -1161,6 +1161,10 @@ class MangaDetailsController :
             view?.resources?.getQuantityString(R.plurals.next_unread_chapters, 1, 1)
         menu.findItem(R.id.download_next_5).title =
             view?.resources?.getQuantityString(R.plurals.next_unread_chapters, 5, 5)
+        menu.findItem(R.id.download_next_10).title =
+            view?.resources?.getQuantityString(R.plurals.next_unread_chapters, 10, 10)
+        menu.findItem(R.id.download_next_25).title =
+            view?.resources?.getQuantityString(R.plurals.next_unread_chapters, 25, 25)
 
         val searchItem = menu.findItem(R.id.action_search)
         val searchView = searchItem.actionView as SearchView
@@ -1250,7 +1254,7 @@ class MangaDetailsController :
                     }.setNegativeButton(android.R.string.cancel, null)
                     .show()
             }
-            R.id.download_next, R.id.download_next_5, R.id.download_custom, R.id.download_unread, R.id.download_all ->
+            R.id.download_next, R.id.download_next_5, R.id.download_next_10, R.id.download_next_25, R.id.download_custom, R.id.download_unread, R.id.download_all ->
                 downloadChapters(
                     item.itemId,
                 )
@@ -1457,6 +1461,8 @@ class MangaDetailsController :
             when (choice) {
                 R.id.download_next -> presenter.getUnreadChaptersSorted().take(1)
                 R.id.download_next_5 -> presenter.getUnreadChaptersSorted().take(5)
+                R.id.download_next_10 -> presenter.getUnreadChaptersSorted().take(10)
+                R.id.download_next_25 -> presenter.getUnreadChaptersSorted().take(25)
                 R.id.download_custom -> {
                     createActionModeIfNeeded()
                     rangeMode = RangeMode.Download
