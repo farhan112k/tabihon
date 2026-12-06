@@ -480,7 +480,9 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
 
         val content: ViewGroup = binding.mainContent
         DownloadJob.downloadFlow.onEach(::downloadStatusChanged).launchIn(lifecycleScope)
-        lifecycleScope
+        downloadManager.queue.state
+            .onEach { updateDownloadBadge() }
+            .launchIn(lifecycleScope)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayShowCustomEnabled(true)
@@ -1815,13 +1817,28 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
 
     private fun downloadStatusChanged(downloading: Boolean) {
         lifecycleScope.launchUI {
-            val hasQueue = downloading || downloadManager.hasQueue()
-            if (hasQueue) {
-                nav.getOrCreateBadge(R.id.nav_recents)
+            updateDownloadBadge(downloading)
+            if (downloading || downloadManager.hasQueue()) {
                 showDLQueueTutorial()
-            } else {
-                nav.removeBadge(R.id.nav_recents)
             }
+        }
+    }
+
+    // Shows queued download count on the Recents tab; removed when queue is empty
+    private fun updateDownloadBadge(downloading: Boolean = downloadManager.isRunning) {
+        val count = downloadManager.queue.size
+        if (count > 0) {
+            val badge = nav.getOrCreateBadge(R.id.nav_recents)
+            badge.maxCharacterCount = 3
+            badge.number = count
+            badge.backgroundColor =
+                if (downloading) {
+                    getResourceColor(R.attr.colorError)
+                } else {
+                    Color.GRAY
+                }
+        } else {
+            nav.removeBadge(R.id.nav_recents)
         }
     }
 
