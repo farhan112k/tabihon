@@ -215,6 +215,8 @@ object PreferenceKeys {
 
     const val sideNavIconAlignment = "pref_side_nav_icon_alignment"
 
+    const val longTapRecents = "long_tap_recents_action"
+
     const val sideNavExpanded = "side_nav_expanded"
 
     const val showSeriesInShortcuts = "show_series_shortcuts"

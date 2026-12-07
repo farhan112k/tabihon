@@ -557,6 +557,8 @@ class PreferencesHelper(
 
     fun hideBottomNavOnScroll() = flowPrefs.getBoolean(Keys.hideBottomNavOnScroll, true)
 
+    fun longTapRecents() = flowPrefs.getInt(Keys.longTapRecents, 0)
+
     fun sideNavIconAlignment() = flowPrefs.getInt(Keys.sideNavIconAlignment, 1)
 
     fun sideNavExpanded() = flowPrefs.getBoolean(Keys.sideNavExpanded, true)

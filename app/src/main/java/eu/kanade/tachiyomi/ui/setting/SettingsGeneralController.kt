@@ -234,6 +234,22 @@ class SettingsGeneralController : SettingsController() {
                     infoPreference(R.string.language_requires_app_restart)
                 }
             }
+
+            preferenceCategory {
+                titleRes = R.string.navigation
+
+                intListPreference(activity) {
+                    key = Keys.longTapRecents
+                    titleRes = R.string.long_tap_recents
+                    entriesRes =
+                        arrayOf(
+                            R.string.long_tap_recents_continue,
+                            R.string.long_tap_download_queue_page,
+                        )
+                    entryRange = 0..1
+                    defaultValue = 0
+                }
+            }
         }
 
     override fun onDestroyView(view: View) {

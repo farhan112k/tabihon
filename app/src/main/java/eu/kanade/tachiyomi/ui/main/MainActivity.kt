@@ -79,6 +79,7 @@ import com.google.common.primitives.Ints.max
 import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.Migrations
 import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.data.database.DatabaseHelper
 import eu.kanade.tachiyomi.data.download.DownloadJob
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.library.LibraryUpdateJob
@@ -106,6 +107,7 @@ import eu.kanade.tachiyomi.ui.manga.MangaDetailsController
 import eu.kanade.tachiyomi.ui.more.AboutController
 import eu.kanade.tachiyomi.ui.more.OverflowDialog
 import eu.kanade.tachiyomi.ui.more.stats.StatsController
+import eu.kanade.tachiyomi.ui.reader.ReaderActivity
 import eu.kanade.tachiyomi.ui.recents.RecentsController
 import eu.kanade.tachiyomi.ui.recents.RecentsViewType
 import eu.kanade.tachiyomi.ui.security.SecureActivityDelegate
@@ -183,6 +185,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
 
     private var animationSet: AnimatorSet? = null
     private val downloadManager: DownloadManager by injectLazy()
+    private val db: DatabaseHelper by injectLazy()
     private val mangaShortcutManager: MangaShortcutManager by injectLazy()
     private val extensionManager: ExtensionManager by injectLazy()
     private val hideBottomNav
@@ -458,7 +461,6 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
             true
         }
         for (id in listOf(
-            R.id.nav_recents,
             R.id.nav_browse,
             R.id.nav_summary,
             R.id.nav_ungrouped,
@@ -474,6 +476,15 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
                 }
                 true
             }
+        }
+
+        // Long Tap on Recents: run the action chosen in settings
+        nav.getItemView(R.id.nav_recents)?.setOnLongClickListener {
+            when (preferences.longTapRecents().get()) {
+                1 -> openDownloadQueue()
+                else -> resumeLastChapter() // default
+            }
+            true
         }
 
         val container: ViewGroup = binding.controllerContainer
@@ -890,6 +901,33 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
             startingTab() == currentTabId()
         }
 
+    // Opens the most recently read chapter in the reader, or tells the user there is none
+    private fun resumeLastChapter() {
+        lifecycleScope.launchUI {
+            val last =
+                withContext(Dispatchers.IO) {
+                    db
+                        .getHistoryUngrouped(search = "", offset = 0, isResuming = false)
+                        .executeAsBlocking()
+                        .filter { it.history.last_read > 0L }
+                        .maxByOrNull { it.history.last_read }
+                }
+            if (last == null) {
+                binding.root.snack(R.string.no_recent_chapter)
+                return@launchUI
+            }
+            startActivity(ReaderActivity.newIntent(this@MainActivity, last.manga, last.chapter))
+        }
+    }
+
+    // Switch to Recents and expand the download queue sheet
+    private fun openDownloadQueue() {
+        nav.selectedItemId = R.id.nav_recents
+        router.popToRoot()
+        nav.post {
+            (router.backstack.firstOrNull()?.controller as? RecentsController)?.showSheet()
+        }
+    }
     // The nav view no longer keeps its selected id up to date, so go by what is on screen
     @IdRes
     private fun currentTabId(): Int =

@@ -800,6 +800,10 @@
     <string name="secure_screen">Secure screen</string>
     <string name="secure_screen_summary">Secure screen hides app contents when switching apps and block screenshots</string>
     <string name="hide_bottom_nav">Auto-hide bottom navigation</string>
+    <string name="long_tap_recents">Long tap on Recents action</string>
+    <string name="long_tap_recents_continue">Open last read chapter</string>
+    <string name="no_recent_chapter">No recently read chapter</string>
+    <string name="long_tap_download_queue_page">Open download queue</string>
     <string name="side_nav_icon_alignment">Side navigation icon alignment</string>
     <string name="use_side_navigation">Use side navigation</string>
     <string name="default_behavior">Default behavior</string>
