@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Icon
@@ -232,6 +233,10 @@ class MangaDetailsController :
     var returningFromReader = false
     private var floatingActionMode: android.view.ActionMode? = null
 
+    // Scroll distance accumulated in one direction, used to ignore tiny jitters
+    private var fabScrollDistance = 0
+    private val fabScrollThreshold by lazy { 8.dpToPx }
+
     override fun getTitle(): String? = manga?.title
 
     override fun getIncognitoSourceId(): Long? = manga?.source
@@ -249,6 +254,10 @@ class MangaDetailsController :
 
         setTabletMode(view)
         setRecycler(view)
+        binding.readFab.setOnClickListener {
+            it.transitionName = "details start reading transition"
+            readNextChapter(it)
+        }
         setPaletteColor()
         adapter?.fastScroller = binding.fastScroller
         binding.fastScroller.addOnScrollStateChangeListener {
@@ -394,6 +403,7 @@ class MangaDetailsController :
     }
 
     private fun setItemColors() {
+        updateReadFabColors()
         getHeader()?.updateColors()
         if ((adapter?.itemCount ?: 0) > 1) {
             if (isTablet) {
@@ -505,6 +515,7 @@ class MangaDetailsController :
                     dy: Int,
                 ) {
                     super.onScrolled(recyclerView, dx, dy)
+                    updateReadFab(dy)
                     if (!isTablet) {
                         updateToolbarTitleAlpha(isScrollingDown = dy > 0 && !binding.root.context.isTablet())
                         val atTop = !recyclerView.canScrollVertically(-1)
@@ -551,8 +562,14 @@ class MangaDetailsController :
         offset: Int,
     ) {
         val systemInsets = insets.ignoredSystemInsets
-        binding.recycler.updatePaddingRelative(bottom = systemInsets.bottom + 2.dpToPx)
+        // Bottom padding keeps the last chapter clear of the FAB
+        val fabPadding = if (isTablet) 2.dpToPx else 96.dpToPx
+        binding.recycler.updatePaddingRelative(bottom = systemInsets.bottom + fabPadding)
         binding.tabletRecycler.updatePaddingRelative(bottom = systemInsets.bottom)
+        // Lift the FAB above the navigation bar
+        binding.readFab.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            bottomMargin = systemInsets.bottom + 16.dpToPx
+        }
         val tHeight = toolbarHeight.takeIf { (it ?: 0) > 0 } ?: appbarHeight
         headerHeight = tHeight + systemInsets.top
         binding.swipeRefresh.setProgressViewOffset(false, (-40).dpToPx, headerHeight + offset)
@@ -569,6 +586,56 @@ class MangaDetailsController :
             bottomMargin = systemInsets.bottom
         }
         binding.fastScroller.scrollOffset = headerHeight
+    }
+
+    /** True when the header's read button is scrolled under the toolbar or the header is recycled */
+    private fun isReadButtonOffScreen(): Boolean {
+        if (isTablet) return false
+        val button = getHeader()?.binding?.startReadingButton ?: return true
+        if (!button.isAttachedToWindow) return true
+        val btnLoc = IntArray(2)
+        val recLoc = IntArray(2)
+        button.getLocationOnScreen(btnLoc)
+        binding.recycler.getLocationOnScreen(recLoc)
+        return btnLoc[1] + button.height <= recLoc[1] + headerHeight
+    }
+
+    /** Same conditions that make the header button visible */
+    private fun canShowReadFab() = presenter.chapters.isNotEmpty() && adapter?.hasFilter() != true && !presenter.isLockedFromSearch
+
+    /** Show/hide the FAB; label is "Start" for a fresh manga, "Continue" once any chapter was read */
+    private fun updateReadFab(dy: Int = 0) {
+        val fab = binding.readFab
+        // Cheap check first, since this runs on every scroll event
+        val next = if (isReadButtonOffScreen()) presenter.getNextUnreadChapter() else null
+        if (next != null && canShowReadFab()) {
+            val hasProgress = presenter.allChapters.any { it.read || it.last_page_read > 0 }
+            val text = fab.context.getString(if (hasProgress) R.string.fab_continue else R.string.fab_start)
+            if (fab.text.toString() != text) fab.text = text
+            fab.show()
+        } else {
+            fab.hide()
+        }
+        if (dy != 0) {
+            if (dy * fabScrollDistance < 0) fabScrollDistance = 0
+            fabScrollDistance += dy
+            when {
+                fabScrollDistance > fabScrollThreshold -> fab.shrink()
+                fabScrollDistance < -fabScrollThreshold -> fab.extend()
+            }
+        }
+        if (!binding.recycler.canScrollVertically(1)) fab.extend()
+    }
+
+    /** Tint the FAB with the details accent, like the header button */
+    private fun updateReadFabColors() {
+        val accent = themeColors.accent ?: return
+        val onAccent = if (ColorUtils.calculateLuminance(accent) > 0.5) Color.BLACK else Color.WHITE
+        binding.readFab.apply {
+            backgroundTintList = ColorStateList.valueOf(accent)
+            setTextColor(onAccent)
+            iconTint = ColorStateList.valueOf(onAccent)
+        }
     }
 
     /** Set the toolbar to fully transparent or colored and translucent */

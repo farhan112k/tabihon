@@ -41,6 +41,7 @@
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toEndOf="@id/tablet_divider"
+                app:layout_constraintVertical_bias="0.0"
                 tools:listitem="@layout/chapters_item" />
 
             <View
@@ -72,6 +73,20 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         app:fastScrollerBubbleEnabled="true" />
+
+    <!-- Floating "continue/start reading" button, shown only when the header button is off-screen -->
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+        android:id="@+id/read_fab"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="24dp"
+        android:layout_marginBottom="24dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:text="@string/fab_start"
+        android:visibility="gone"
+        app:icon="@drawable/ic_play_arrow_24dp" />
 
     <View
         android:id="@+id/touch_view"

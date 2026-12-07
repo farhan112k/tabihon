@@ -489,30 +489,7 @@ class MangaHeaderHolder(
             isVisible = presenter.chapters.isNotEmpty() && !item.isLocked && !adapter.hasFilter()
             showReadingButton = isVisible
             isEnabled = (nextChapter != null)
-            text =
-                if (nextChapter != null) {
-                    val number = adapter.decimalFormat.format(nextChapter.chapter_number.toDouble())
-                    if (nextChapter.chapter_number > 0) {
-                        resources.getString(
-                            if (nextChapter.last_page_read > 0) {
-                                R.string.continue_reading_chapter_
-                            } else {
-                                R.string.start_reading_chapter_
-                            },
-                            number,
-                        )
-                    } else {
-                        resources.getString(
-                            if (nextChapter.last_page_read > 0) {
-                                R.string.continue_reading
-                            } else {
-                                R.string.start_reading
-                            },
-                        )
-                    }
-                } else {
-                    resources.getString(R.string.all_chapters_read)
-                }
+            text = adapter.readButtonText(nextChapter)
         }
 
         val count = presenter.chapters.size

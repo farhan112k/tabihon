@@ -180,6 +180,21 @@ class MangaDetailsAdapter(
             item.name
         }
 
+    /** Label for the start/continue button (header and FAB) based on the next unread chapter */
+    fun readButtonText(nextChapter: ChapterItem?): String {
+        val context = recyclerView.context
+        if (nextChapter == null) return context.getString(R.string.all_chapters_read)
+        val hasProgress = nextChapter.last_page_read > 0
+        return if (nextChapter.chapter_number > 0) {
+            context.getString(
+                if (hasProgress) R.string.continue_reading_chapter_ else R.string.start_reading_chapter_,
+                decimalFormat.format(nextChapter.chapter_number.toDouble()),
+            )
+        } else {
+            context.getString(if (hasProgress) R.string.continue_reading else R.string.start_reading)
+        }
+    }
+
     private fun get10sRange(value: Float): String {
         val number = value.toInt()
         return if (number < 10) {
