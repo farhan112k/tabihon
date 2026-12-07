@@ -249,6 +249,18 @@ class SettingsGeneralController : SettingsController() {
                     entryRange = 0..1
                     defaultValue = 0
                 }
+
+                intListPreference(activity) {
+                    key = Keys.longTapBrowse
+                    titleRes = R.string.long_tap_browse
+                    entriesRes =
+                        arrayOf(
+                            R.string.long_tap_browse_global_search,
+                            R.string.long_tap_extension_migration_page,
+                        )
+                    entryRange = 0..1
+                    defaultValue = 0
+                }
             }
         }
 

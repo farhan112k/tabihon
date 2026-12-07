@@ -559,6 +559,8 @@ class PreferencesHelper(
 
     fun longTapRecents() = flowPrefs.getInt(Keys.longTapRecents, 0)
 
+    fun longTapBrowse() = flowPrefs.getInt(Keys.longTapBrowse, 0)
+
     fun sideNavIconAlignment() = flowPrefs.getInt(Keys.sideNavIconAlignment, 1)
 
     fun sideNavExpanded() = flowPrefs.getBoolean(Keys.sideNavExpanded, true)

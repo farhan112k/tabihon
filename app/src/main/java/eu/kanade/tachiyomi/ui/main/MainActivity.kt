@@ -67,6 +67,9 @@ import com.bluelinelabs.conductor.Conductor
 import com.bluelinelabs.conductor.Controller
 import com.bluelinelabs.conductor.ControllerChangeHandler
 import com.bluelinelabs.conductor.Router
+import com.bluelinelabs.conductor.RouterTransaction
+import com.bluelinelabs.conductor.changehandler.FadeChangeHandler
+import com.bluelinelabs.conductor.changehandler.SimpleSwapChangeHandler
 import com.getkeepsafe.taptargetview.TapTarget
 import com.getkeepsafe.taptargetview.TapTargetView
 import com.google.android.material.button.MaterialButton
@@ -116,6 +119,7 @@ import eu.kanade.tachiyomi.ui.setting.SettingsMainController
 import eu.kanade.tachiyomi.ui.source.BrowseController
 import eu.kanade.tachiyomi.ui.source.browse.BrowseSourceController
 import eu.kanade.tachiyomi.ui.source.browse.repos.RepoController
+import eu.kanade.tachiyomi.ui.source.globalsearch.GlobalSearchController
 import eu.kanade.tachiyomi.util.manga.MangaCoverMetadata
 import eu.kanade.tachiyomi.util.manga.MangaShortcutManager
 import eu.kanade.tachiyomi.util.system.contextCompatDrawable
@@ -461,14 +465,13 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
             true
         }
         for (id in listOf(
-            R.id.nav_browse,
             R.id.nav_summary,
             R.id.nav_ungrouped,
             R.id.nav_history,
             R.id.nav_updates,
         )) {
             nav.getItemView(id)?.setOnLongClickListener {
-                nav.selectedItemId = if (R.id.nav_browse == id) id else R.id.nav_recents
+                nav.selectedItemId = R.id.nav_recents
                 nav.post {
                     val controller =
                         router.backstack.firstOrNull()?.controller as? BottomSheetController
@@ -476,6 +479,38 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
                 }
                 true
             }
+        }
+
+        // Long Tap on Browse: open global search
+        nav.getItemView(R.id.nav_browse)?.setOnLongClickListener longTap@{
+            // open the extensions / migration sheet
+            if (preferences.longTapBrowse().get() == 1) {
+                openExtensionSheet()
+                return@longTap true
+            }
+            val openSearch = {
+                // already on top: just refocus instead of stacking another one
+                val top = router.backstack.lastOrNull()?.controller as? GlobalSearchController
+                if (top != null) {
+                    binding.searchToolbar.searchView?.requestFocus()
+                } else {
+                    val search = GlobalSearchController().apply { focusSearchOnOpen = true }
+                    // instant swap on open so the old screen and its toolbar never fade through
+                    router.pushController(
+                        RouterTransaction
+                            .with(search)
+                            .pushChangeHandler(SimpleSwapChangeHandler())
+                            .popChangeHandler(FadeChangeHandler()),
+                    )
+                }
+            }
+            if (currentTabId() != R.id.nav_browse) {
+                nav.selectedItemId = R.id.nav_browse
+                binding.controllerContainer.post { openSearch() }
+            } else {
+                openSearch()
+            }
+            true
         }
 
         // Long Tap on Recents: run the action chosen in settings
@@ -928,6 +963,16 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
             (router.backstack.firstOrNull()?.controller as? RecentsController)?.showSheet()
         }
     }
+
+    // Switch to Browse and expand the extensions / migration sheet
+    private fun openExtensionSheet() {
+        nav.selectedItemId = R.id.nav_browse
+        router.popToRoot()
+        nav.post {
+            (router.backstack.firstOrNull()?.controller as? BottomSheetController)?.showSheet()
+        }
+    }
+
     // The nav view no longer keeps its selected id up to date, so go by what is on screen
     @IdRes
     private fun currentTabId(): Int =

@@ -217,6 +217,8 @@ object PreferenceKeys {
 
     const val longTapRecents = "long_tap_recents_action"
 
+    const val longTapBrowse = "long_tap_browse_action"
+
     const val sideNavExpanded = "side_nav_expanded"
 
     const val showSeriesInShortcuts = "show_series_shortcuts"

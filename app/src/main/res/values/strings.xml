@@ -800,6 +800,9 @@
     <string name="secure_screen">Secure screen</string>
     <string name="secure_screen_summary">Secure screen hides app contents when switching apps and block screenshots</string>
     <string name="hide_bottom_nav">Auto-hide bottom navigation</string>
+    <string name="long_tap_browse">Long tap on Browse action</string>
+    <string name="long_tap_browse_global_search">Open global search</string>
+    <string name="long_tap_extension_migration_page">Open extensions / migration sheet</string>
     <string name="long_tap_recents">Long tap on Recents action</string>
     <string name="long_tap_recents_continue">Open last read chapter</string>
     <string name="no_recent_chapter">No recently read chapter</string>

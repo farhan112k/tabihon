@@ -6,7 +6,10 @@ import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsCompat.Type.systemBars
+import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.core.view.updatePaddingRelative
 import androidx.recyclerview.widget.RecyclerView
@@ -74,6 +77,18 @@ open class GlobalSearchController(
 
     /** Set when the bar is closed by the controller itself, so it isn't read as a back press. */
     private var suppressCollapseBack = false
+
+    /** When true, focus the search bar and show the keyboard once the open transition ends. */
+    var focusSearchOnOpen = false
+
+    /** True when opened from the Browse long press: keep the results list (and its filter header) hidden under the history. */
+    private var hideResultsUnderHistory = false
+
+    /** Shows or hides the saved searches, and keeps the results list out of sight while they show. */
+    private fun setHistoryVisible(visible: Boolean) {
+        searchHistory.setVisible(visible)
+        binding.recycler.isInvisible = hideResultsUnderHistory && visible
+    }
 
     protected open val supportsSearchHistory: Boolean = true
 
@@ -219,15 +234,28 @@ open class GlobalSearchController(
             activityBinding?.searchToolbar?.searchView,
             onlyOnSubmit = true,
             hideKbOnSubmit = true,
-            onTextChange = { searchHistory.setVisible(it.isNullOrBlank()) },
+            onTextChange = { setHistoryVisible(it.isNullOrBlank()) },
         ) {
             if (!searchHistory.consumeSuppressSave()) {
                 preferences.addToSearchHistory(it ?: "")
             }
-            searchHistory.setVisible(false)
+            setHistoryVisible(false)
             presenter.search(it ?: "")
             setTitle() // Update toolbar title
             true
+        }
+    }
+
+    // FIXME: filter header briefly show when global search open from browse long tap
+    override fun onAttach(view: View) {
+        super.onAttach(view)
+        // Expand right away. Waiting for onCreateOptionsMenu leaves the collapsed toolbar
+        // (search icon) on screen for a few frames before the bar opens.
+        if (focusSearchOnOpen) {
+            setUpSearchBar()
+            // onActionViewExpand is posted by the activity and shows the history a few frames late,
+            // so the filter header would be visible until then. Show it in this frame instead.
+            if (shouldExpandSearch()) setHistoryVisible(presenter.query.isBlank())
         }
     }
 
@@ -238,12 +266,31 @@ open class GlobalSearchController(
         super.onChangeStarted(handler, type)
         if (type.isEnter && isControllerVisible) {
             setUpSearchBar()
-            activityBinding?.searchToolbar?.searchView?.clearFocus()
+            // keep focus when asked to, it is requested after the transition ends
+            if (!focusSearchOnOpen) activityBinding?.searchToolbar?.searchView?.clearFocus()
         }
         if (type == ControllerChangeType.POP_ENTER && lastPosition > -1) {
             val holder = binding.recycler.findViewHolderForAdapterPosition(lastPosition) as? GlobalSearchHolder
             holder?.updateAll()
             lastPosition = -1
+        }
+    }
+
+    override fun onChangeEnded(
+        handler: ControllerChangeHandler,
+        type: ControllerChangeType,
+    ) {
+        super.onChangeEnded(handler, type)
+        if (type.isEnter && focusSearchOnOpen) {
+            focusSearchOnOpen = false
+            val searchView = activityBinding?.searchToolbar?.searchView ?: return
+            if (!shouldExpandSearch()) return
+            searchView.post {
+                searchView.requestFocus()
+                activity?.window?.let {
+                    WindowCompat.getInsetsController(it, searchView).show(WindowInsetsCompat.Type.ime())
+                }
+            }
         }
     }
 
@@ -271,13 +318,13 @@ open class GlobalSearchController(
     override fun onActionViewExpand(item: MenuItem?) {
         val searchView = activityBinding?.searchToolbar?.searchView ?: return
         searchView.setQuery(presenter.query, false)
-        searchHistory.setVisible(presenter.query.isBlank())
+        setHistoryVisible(presenter.query.isBlank())
     }
 
     override fun onActionViewCollapse(item: MenuItem?) {
         if (suppressCollapseBack) {
             suppressCollapseBack = false
-            searchHistory.setVisible(false)
+            setHistoryVisible(false)
             return
         }
         if (activity is SearchActivity) {
@@ -314,6 +361,10 @@ open class GlobalSearchController(
         binding.recycler.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(view.context)
         binding.recycler.adapter = adapter
         searchHistory.setUp()
+        hideResultsUnderHistory = focusSearchOnOpen
+        if (focusSearchOnOpen && shouldExpandSearch() && presenter.query.isBlank()) {
+            setHistoryVisible(true)
+        }
         scrollViewWith(
             binding.recycler,
             padBottom = true,
