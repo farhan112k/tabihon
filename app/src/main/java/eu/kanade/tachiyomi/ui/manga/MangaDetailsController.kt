@@ -630,7 +630,7 @@ class MangaDetailsController :
     /** Tint the FAB with the details accent, like the header button */
     private fun updateReadFabColors() {
         val accent = themeColors.accent ?: return
-        val onAccent = if (ColorUtils.calculateLuminance(accent) > 0.5) Color.BLACK else Color.WHITE
+        val onAccent = contrastingTextColor(accent)
         binding.readFab.apply {
             backgroundTintList = ColorStateList.valueOf(accent)
             setTextColor(onAccent)

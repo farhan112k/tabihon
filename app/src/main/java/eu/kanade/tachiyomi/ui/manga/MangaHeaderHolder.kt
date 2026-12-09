@@ -825,14 +825,6 @@ class MangaHeaderHolder(
         }
     }
 
-    /** Picks whichever of black/white has higher contrast against [background], guaranteeing WCAG AA-level legibility regardless of the cover's extracted accent hue. */
-    private fun contrastingTextColor(background: Int): Int {
-        val fullBackground = ColorUtils.setAlphaComponent(background, 255)
-        val whiteContrast = ColorUtils.calculateContrast(Color.WHITE, fullBackground)
-        val blackContrast = ColorUtils.calculateContrast(Color.BLACK, fullBackground)
-        return if (whiteContrast >= blackContrast) Color.WHITE else Color.BLACK
-    }
-
     /**
      * A themed [outline] hue-shifted to the accent, nudged away from [background]'s own lightness
      * if that leaves too little contrast to read as a border (e.g. a highly saturated background).
@@ -961,4 +953,12 @@ class MangaHeaderHolder(
         super.onLongClick(view)
         return false
     }
+}
+
+/** Picks whichever of black/white has higher contrast against [background], guaranteeing WCAG AA-level legibility regardless of the cover's extracted accent hue. */
+fun contrastingTextColor(background: Int): Int {
+    val fullBackground = ColorUtils.setAlphaComponent(background, 255)
+    val whiteContrast = ColorUtils.calculateContrast(Color.WHITE, fullBackground)
+    val blackContrast = ColorUtils.calculateContrast(Color.BLACK, fullBackground)
+    return if (whiteContrast >= blackContrast) Color.WHITE else Color.BLACK
 }
