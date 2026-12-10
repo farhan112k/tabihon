@@ -33,7 +33,7 @@ class ChaptersSortBottomSheet(
 
     init {
         val height = (activity as? MainActivity)?.cachedSystemInsets?.bottom ?: 0
-        sheetBehavior.peekHeight = 470.dpToPx + height
+        sheetBehavior.peekHeight = 540.dpToPx + height
 
         sheetBehavior.addBottomSheetCallback(
             object : BottomSheetBehavior.BottomSheetCallback() {
