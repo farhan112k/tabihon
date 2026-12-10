@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">TachiyomiJ2K</string>
-    <string name="app_short_name" translatable="false">TachiJ2K</string>
+    <string name="app_name" translatable="false">Tabihon</string>
+    <string name="app_short_name" translatable="false">Tabihon</string>
 
     <string name="all_files_permission_required">File permissions required</string>
-    <string name="external_storage_permission_notice">TachiyomiJ2K requires access to all files in Android 11 to download chapters, create automatic backups, and read local series. \n\nOn the next screen, enable \"Allow access to manage all files.\"</string>
-    <string name="external_storage_download_notice">TachiyomiJ2K requires access to all files to download chapters. Tap here, then enable \"Allow access to manage all files.\"</string>
+    <string name="external_storage_permission_notice">Tabihon requires access to all files in Android 11 to download chapters, create automatic backups, and read local series. \n\nOn the next screen, enable \"Allow access to manage all files.\"</string>
+    <string name="external_storage_download_notice">Tabihon requires access to all files to download chapters. Tap here, then enable \"Allow access to manage all files.\"</string>
 
     <!--Models-->
 
@@ -217,7 +217,7 @@
     <string name="allow_notifications_recommended">Allowing notifications is recommended to keep your library and app up to date.</string>
     <string name="new_chapters_found">New chapters found</string>
     <string name="notification_size_warning">Large updates may lead to increased battery usage and sources becoming slower. Tap to learn more.</string>
-    <string name="download_queue_size_warning">Warning: large bulk downloads may lead to sources becoming slower and/or blocking Tachiyomi. Tap to learn more.</string>
+    <string name="download_queue_size_warning">Warning: large bulk downloads may lead to sources becoming slower and/or blocking Tabihon. Tap to learn more.</string>
     <plurals name="for_n_titles">
         <item quantity="one">For %d title</item>
         <item quantity="other">For %d titles</item>
@@ -392,7 +392,7 @@
 
     <!-- Extension Stores -->
     <string name="action_add_repo">Add store</string>
-    <string name="action_add_repo_message">Add additional stores to Tachiyomi. This should be the URL to the store\'s index file</string>
+    <string name="action_add_repo_message">Add additional stores to Tabihon. This should be the URL to the store\'s index file</string>
     <string name="extension_repos">Extension stores</string>
     <plurals name="num_repos">
         <item quantity="one">%d store</item>
@@ -1152,7 +1152,7 @@
     <string name="failed_to_bypass_cloudflare">Failed to bypass Cloudflare</string>
     <string name="please_update_webview">Please update the WebView app for better compatibility</string>
     <!-- Do not translate "WebView" -->
-    <string name="webview_is_required">WebView is required for Tachiyomi</string>
+    <string name="webview_is_required">WebView is required for Tabihon</string>
 
     <!-- App widget -->
     <string name="appwidget_updates_description">See your recently updated library entries</string>
