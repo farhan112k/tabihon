@@ -85,7 +85,10 @@
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
         android:text="@string/fab_start"
-        android:visibility="gone"
+        android:visibility="visible"
+        android:textColor="?attr/colorOnPrimary"
+        app:backgroundTint="?attr/colorPrimary"
+        app:iconTint="?attr/colorOnPrimary"
         app:icon="@drawable/ic_play_arrow_24dp" />
 
     <View
