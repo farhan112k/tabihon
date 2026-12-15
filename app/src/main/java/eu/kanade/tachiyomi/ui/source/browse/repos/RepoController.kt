@@ -1,5 +1,8 @@
 package eu.kanade.tachiyomi.ui.source.browse.repos
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -155,6 +158,18 @@ class RepoController(
         if (isNotOnline()) return
 
         activity?.openInBrowser(discordUrl.toUri())
+    }
+
+    override fun onCopyUrlClick(position: Int) {
+        val item = adapter?.getItem(position) as? RepoItem ?: return
+        val repoUrl = item.repo
+        if (repoUrl.isBlank() || repoUrl == RepoPresenter.CREATE_REPO_ITEM) return
+
+        val hostActivity = activity ?: return
+        val clipboard = hostActivity.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val label = item.metadata?.name?.takeIf { it.isNotBlank() } ?: hostActivity.getString(R.string.extension_repos)
+        clipboard.setPrimaryClip(ClipData.newPlainText(label, repoUrl))
+        hostActivity.toast(R.string.copied_to_clipboard)
     }
 
     private fun isNotOnline(showSnackbar: Boolean = true): Boolean {

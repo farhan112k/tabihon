@@ -25,10 +25,12 @@ class RepoAdapter(
      * Clears the active selections from the model.
      */
     fun resetEditing(position: Int) {
-        for (i in 0..itemCount) {
+        for (i in 0 until itemCount) {
             (getItem(i) as? RepoItem)?.isEditing = false
         }
-        (getItem(position) as? RepoItem)?.isEditing = true
+        if (position in 0 until itemCount) {
+            (getItem(position) as? RepoItem)?.isEditing = true
+        }
         notifyDataSetChanged()
     }
 
@@ -40,8 +42,10 @@ class RepoAdapter(
         position: Int,
         loading: Boolean,
     ) {
-        (getItem(position) as? RepoItem)?.isLoading = loading
-        notifyItemChanged(position)
+        if (position in 0 until itemCount) {
+            (getItem(position) as? RepoItem)?.isLoading = loading
+            notifyItemChanged(position)
+        }
     }
 
     interface RepoItemListener {
@@ -51,6 +55,8 @@ class RepoAdapter(
         fun onLogoClick(position: Int)
 
         fun onDiscordClick(position: Int)
+
+        fun onCopyUrlClick(position: Int)
 
         fun onRepoRename(
             position: Int,

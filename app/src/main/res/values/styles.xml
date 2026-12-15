@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Rounded corners for the repo avatar (defined locally, no Material version dependency) -->
+    <style name="ShapeAppearanceOverlay.Repo.Avatar" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">6dp</item>
+    </style>
+
     <!--========-->
     <!--Toolbars-->
     <!--========-->
